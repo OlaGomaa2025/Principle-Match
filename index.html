@@ -59,7 +59,7 @@ h1{font-size:clamp(26px,4vw,36px)}
 .list{display:grid;gap:8px}
 .btn{font:700 16px Manrope;color:#1d2540;border:0;border-radius:12px;padding:12px 22px;cursor:pointer;margin-top:14px;min-height:46px;background:linear-gradient(135deg,#f7c06a,#f2a93b);box-shadow:0 8px 18px -10px #d98f25;transition:transform .15s}
 .btn:disabled{opacity:.4;cursor:default}
-.btn:hover:not(:disabled),.opt:hover:not(:disabled){transform:translateY(-1px)}
+.btn:hover:not(:disabled){filter:brightness(1.06);box-shadow:0 10px 22px -10px #d98f25}
 .row{display:flex;flex-wrap:wrap;align-items:center;gap:6px 16px}
 .pts{font-weight:700;color:var(--good)}
 .meta{color:var(--soft);font-size:14px}
@@ -104,7 +104,42 @@ h1{font-size:clamp(19px,2.3vw,24px)}
 .stage{display:grid;gap:14px;grid-template-columns:minmax(0,1fr)}
 @media(min-width:760px){.stage{grid-template-columns:minmax(0,1fr) minmax(0,1.15fr);align-items:start}}
 .scene{aspect-ratio:4/3;min-height:0;border-radius:18px}
-.brief .say{margin:10px 0 0}
+.brief .say{margin:0 0 10px}
+:root{--paper:#fffaf3}:root[data-theme=dark]{--paper:#262f4d}
+@media (prefers-color-scheme:dark){:root:not([data-theme=light]){--paper:#262f4d}}
+.stage{position:relative;grid-template-areas:"scene" "card" "talk"}
+.stage.talkfirst{grid-template-areas:"scene" "talk" "card"}
+#scene{grid-area:scene}#card{grid-area:card}#brief{grid-area:talk}
+#brief:empty{display:none}
+@media(min-width:760px){.stage,.stage.talkfirst{grid-template-areas:"scene card" "talk card";grid-template-rows:auto 1fr}}
+/* case file: opens large, then minimises into a tab above the question */
+#cover:empty{display:none}
+#cover{position:absolute;inset:-6px;z-index:5;display:flex;align-items:flex-start;justify-content:center;padding:clamp(14px,5vw,48px) 12px}
+.cover-bg{position:absolute;inset:0;border-radius:20px;background:rgba(20,26,46,.6);backdrop-filter:blur(3px);animation:fadeIn .3s both}
+.casefile{position:relative;width:min(100%,700px);animation:cfIn .5s cubic-bezier(.2,.8,.2,1) both}
+.cf-tab{display:inline-block;background:#f2a93b;color:#1d2540;font:700 14px Manrope;padding:7px 16px 9px;border-radius:10px 10px 0 0;margin-left:18px}
+.cf-body{display:grid;grid-template-columns:150px minmax(0,1fr);gap:22px;align-items:center;background:var(--paper);color:var(--ink);border-radius:14px;padding:24px 26px;border-top:4px solid #f2a93b;box-shadow:0 30px 60px -20px rgba(0,0,0,.6)}
+.cf-art{background:#2c3566;border-radius:12px;aspect-ratio:1;display:grid;place-items:center}
+.cf-art svg{width:92%;height:92%}
+.cf-from{display:flex;align-items:center;gap:8px;color:var(--soft);font-size:14px;font-weight:600}
+.cf-from .av{flex:0 0 30px;height:30px;box-shadow:none}
+.casefile h2{font-size:clamp(22px,2.8vw,30px);margin:8px 0 10px}
+.casefile p{font-size:18px;line-height:1.55;margin:0}
+.casefile .btn{margin-top:18px}
+#cover.closing .casefile{animation:cfOut .38s ease-in both}
+#cover.closing .cover-bg{animation:fadeOut .38s both}
+@keyframes cfIn{from{opacity:0;transform:translateY(24px) scale(.92)}}
+@keyframes cfOut{to{opacity:0;transform:translate(24%,-6%) scale(.42)}}
+@keyframes fadeIn{from{opacity:0}}@keyframes fadeOut{to{opacity:0}}
+.ctab{background:var(--paper);border:1px solid color-mix(in srgb,var(--amber) 55%,var(--line));border-left:5px solid var(--amber);border-radius:10px;padding:10px 14px 12px}
+.ctab-h{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:2px 10px;font:700 15px Manrope}
+.ctab-h span{display:flex;align-items:center;gap:7px}
+.ctab-open{font:600 13px Inter;color:var(--slate);background:none;border:0;padding:4px 2px;min-height:32px;cursor:pointer;text-decoration:underline;text-underline-offset:3px}
+:root[data-theme=dark] .ctab-open{color:var(--peri)}
+.ctab p{margin:4px 0 0;font-size:15px;line-height:1.5}
+.ctab.landed{animation:land .8s both}
+@keyframes land{0%{opacity:0;transform:scale(.96)}40%{opacity:1;box-shadow:0 0 0 6px color-mix(in srgb,var(--amber) 45%,transparent)}100%{box-shadow:0 0 0 0 transparent}}
+@media(max-width:600px){.cf-body{grid-template-columns:minmax(0,1fr);padding:18px}.cf-art{display:none}.casefile p{font-size:17px}}
 .card{margin:0;padding:14px 16px}
 .card>.say:first-child,.card>.q:first-child,.card>h2:first-child{margin-top:0}
 .say{margin:8px 0;gap:10px}
@@ -132,9 +167,11 @@ h1{font-size:clamp(19px,2.3vw,24px)}
     <div class="tools"><div class="score" id="score">0 <small>points</small></div><button class="mute" id="mute" type="button"></button></div>
     <div class="track" id="track" aria-label="Principles discovered"></div>
   </div>
-  <div class="stage">
-    <div class="left"><div class="scene" id="scene"></div><div class="brief" id="brief"></div></div>
+  <div class="stage" id="stage">
+    <div class="scene" id="scene"></div>
+    <div class="brief" id="brief" aria-live="polite"></div>
     <div class="card" id="card"></div>
+    <div id="cover"></div>
   </div>
 </div>
 <script>
@@ -334,6 +371,7 @@ function scene(i,mood,tag){
  <path transform="translate(-205 0)" d="M940 375 q-6-60 20-80 q-2 40 -20 80M960 375 q10-70 40-70 q-14 44 -40 70M925 375 q-30-40 -20-70 q22 30 20 70" fill="#4f9c6a"/>
  <rect class="dim" width="1000" height="375" fill="#141a2e"/>
  </svg><div class="tag">${tag||`Case ${i+1} of ${C.length} · ${c.t}`}</div>`;}
+const folder=`<svg width="18" height="18" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 6.5A1.5 1.5 0 0 1 4.5 5h4.6l2 2h8.4A1.5 1.5 0 0 1 21 8.5v9A1.5 1.5 0 0 1 19.5 19h-15A1.5 1.5 0 0 1 3 17.5z" fill="#f2a93b"/></svg>`;
 const titleCard=`<div class="title-card"><small>ITCILO · Responsible AI at work</small><strong>Principle Match</strong><span>What's at stake?</span></div>`;
 const av=(bg,inner)=>`<svg viewBox="-31 -28 62 62"><rect x="-31" y="-28" width="62" height="62" fill="${bg}"/>${inner}</svg>`;
 const face={nadia:av('#f7c8a8',nadia(0,0,1)),yan:av('#f2a93b',yan(0,0,1)),lumen:av('#3d4a7a',lumen(0,0,1,true))};
@@ -352,8 +390,8 @@ function setScene(key,cls,html,caseId){key+=narrow()?'-n':'-w';if(key===sceneKey
  const el=$('scene');el.className='scene '+(cls==='auto'?(sceneCase===caseId?'yan':'enter'):cls);el.innerHTML=html;sceneKey=key;sceneCase=caseId}
 let lastKey='',briefHTML=null;function render(){draw0();const k=$('card'),key=S.step+S.i+'-'+S.ptry+S.atry;k.classList.toggle('anim',key!=lastKey);lastKey=key;S.fresh=[]}
 function brief(h){const B=$('brief');B.classList.toggle('seq',S.step=='intro');if(h===briefHTML){B.classList.remove('anim');return}briefHTML=h;B.innerHTML=h;B.classList.add('anim')}
-function go(step,extra){clearT();Object.assign(S,{step,pick:[],ptry:0,atry:0,aPick:null,tried:[]},extra||{});render();scrollTo({top:0,behavior:'smooth'})}
-function draw0(){track();const k=$('card');k.classList.toggle('seq',S.step=='intro');
+function go(step,extra){clearT();Object.assign(S,{step,pick:[],ptry:0,atry:0,aPick:null,tried:[],caseOpen:step=='p'},extra||{});render();scrollTo({top:0,behavior:'smooth'})}
+function draw0(){track();$('cover').innerHTML='';$('cover').className='';$('stage').classList.toggle('talkfirst',S.step=='intro'||S.step=='end');const k=$('card');k.classList.toggle('seq',S.step=='intro');
  if(S.step=='title'){brief('');setScene('title','title',scene(0,true)+titleCard,'title');
   k.innerHTML=`<h2>A busy week at ITCILO</h2><p class="lead">Eight workplace cases and nine responsible AI principles. For each case, spot the principles at stake, then choose the most responsible next step. See how many principles you uncover by Friday.</p>
   <div class="row"><button class="btn" id="start">Start the week</button><span class="meta" style="margin-top:14px">Sound is ${SND.on?'on':'off'}. Use the speaker button at the top to change it.</span></div>`;
@@ -370,34 +408,41 @@ function draw0(){track();const k=$('card');k.classList.toggle('seq',S.step=='int
   `<div class="endlog">${S.log.map((l,j)=>`<div class="meta"><b>${j+1}. ${esc(C[j].t)}</b>: ${C[j].p.map(p=>short[p]).join(', ')} · ${l} pts</div>`).join('')}</div><button class="btn" id="again">Play again</button>`;
   $('again').onclick=()=>{play('next');clearT();S=fresh0();S.step='intro';sceneKey='';render();scrollTo({top:0,behavior:'smooth'})};return}
  const c=C[S.i],mood=S.step!='p'||S.ptry>0;setScene(`c${S.i}-${mood}`,'auto',scene(S.i,mood),S.i);
- brief(say('nadia',esc(c.s)));let h='';
+ let t='',h=`<div class="ctab${S.landed?' landed':''}"><div class="ctab-h"><span>${folder} Case ${S.i+1} of ${C.length} · ${esc(c.t)}</span><button class="ctab-open" id="reopen" type="button">Open case file</button></div><p>${esc(c.s)}</p></div>`;S.landed=false;
+ if(S.caseOpen)openCase(c);
  if(S.step=='p'){
   h+=`<div class="q">Which principles are at stake? <span class="meta">Choose all that apply.</span></div><div class="grid">${P.map(p=>`<button class="opt ${S.pick.includes(p[0])?'sel':''}" data-p="${p[0]}" aria-pressed="${S.pick.includes(p[0])}">${p[1]}</button>`).join('')}</div>`;
-  if(S.ptry==1)h+=say('yan',S.ymsg);
-  h+=`<button class="btn" id="sub2" ${S.pick.length?'':'disabled'}>Check principles</button>`;k.innerHTML=h;
+  if(S.ptry==1)t+=say('yan',S.ymsg);
+  h+=`<button class="btn" id="sub2" ${S.pick.length?'':'disabled'}>Check principles</button>`;k.innerHTML=h;brief(t);$('reopen').onclick=()=>{play('pop');S.caseOpen=true;render()};
   k.querySelectorAll('[data-p]').forEach(b=>b.onclick=()=>{const v=b.dataset.p,had=S.pick.includes(v);play(had?'untick':'tick');S.pick=had?S.pick.filter(x=>x!=v):[...S.pick,v];render();k.querySelector(`[data-p="${v}"]`)?.focus()});
   $('sub2').onclick=checkP;return}
- h+=`<div class="q">Principles at stake</div><div class="got">${c.p.map(p=>`<span>\u2713 ${name(p)}</span>`).join('')}</div>`;if(S.step=='a')h+=say('lumen',S.pmsg);
+ h+=`<div class="q">Principles at stake</div><div class="got">${c.p.map(p=>`<span>\u2713 ${name(p)}</span>`).join('')}</div>`;if(S.step=='a')t+=say('lumen',S.pmsg);
  h+=`<div class="q">What is the most responsible next step?</div><div class="list">${c.a.map((a,j)=>{let cl='';if(S.step=='done'){cl=a[1]?'ok':(j==S.aPick?'no':'')}else if(S.tried&&S.tried.includes(j))cl='no';if(S.step=='done'&&!a[1]&&j!=S.aPick)return'';return`<button class="opt ${cl}" data-a="${j}" ${S.step=='done'||(S.tried||[]).includes(j)?'disabled':''}>${esc(a[0])}</button>`}).join('')}</div>`;
- if(S.step=='a'&&S.atry==1)h+=say('yan',esc(c.a[S.aPick][2])+" Try again.");
- if(S.step=='done'){h+=say('lumen',`${S.atry==0?'<span class="pts">+15 bonus.</span> ':''}${esc(c.l)} <span class="pts">${S.caseScore} points for this case.</span>`);
+ if(S.step=='a'&&S.atry==1)t+=say('yan',esc(c.a[S.aPick][2])+" Try again.");
+ if(S.step=='done'){t+=say('lumen',`${S.atry==0?'<span class="pts">+15 bonus.</span> ':''}${esc(c.l)} <span class="pts">${S.caseScore} points for this case.</span>`);
   h+=`<button class="btn" id="next">${S.i<C.length-1?'Next case':'See your results'}</button>`}
- k.innerHTML=h;
+ k.innerHTML=h;brief(t);$('reopen').onclick=()=>{play('pop');S.caseOpen=true;render()};
  k.querySelectorAll('[data-a]').forEach(b=>b.onclick=()=>checkA(+b.dataset.a));
  if($('next'))$('next').onclick=()=>{S.log.push(S.caseScore);const last=S.i>=C.length-1;play(last?'end':'next');go(last?'end':'p',{i:S.i+1})};
 }
 function checkP(){const c=C[S.i],hit=S.pick.filter(p=>c.p.includes(p)),wrong=S.pick.filter(p=>!c.p.includes(p)),miss=c.p.filter(p=>!S.pick.includes(p));
  if((wrong.length||miss.length)&&S.ptry==0){S.ptry=1;play('hmm');
-  S.ymsg=(wrong.length&&!miss.length?`Hmm. You've added ${wrong.length>1?'some principles that are':'a principle that is'} not really the issue here. `:miss.length&&!wrong.length?`That's part of it, but not all. `:`I'm not convinced. `)+esc(c.hint);render();return}
+  setTimeout(showTalk,50);S.ymsg=(wrong.length&&!miss.length?`Hmm. You've added ${wrong.length>1?'some principles that are':'a principle that is'} not really the issue here. `:miss.length&&!wrong.length?`That's part of it, but not all. `:`I'm not convinced. `)+esc(c.hint);render();return}
  const pts=hit.length*10-(S.ptry?5*hit.length:0);S.caseScore=Math.max(0,Math.round(pts));S.score+=S.caseScore;
  S.fresh=c.p.filter(p=>!S.seen.includes(p));c.p.forEach(p=>{if(!S.seen.includes(p))S.seen.push(p)});
  play(hit.length?'good':'wrong');if(S.fresh.length)later(380,()=>play('reveal'));
  S.pmsg=(!wrong.length&&!miss.length?`<span class="pts">+${S.caseScore} points.</span> Spot on. `:`You got ${hit.length} of ${c.p.length}${S.caseScore?` (<span class="pts">+${S.caseScore}</span>)`:''}. `)+(c.p.length>1?'The principles at stake are marked above.':'The principle at stake is marked above.')+' Now choose the next step.';
- S.step='a';S.tried=[];render()}
+ S.step='a';S.tried=[];render();showTalk()}
 function checkA(j){const c=C[S.i];S.aPick=j;
- if(c.a[j][1]){if(S.atry==0){S.score+=15;S.caseScore+=15;play('good');play('bonus')}else play('good');S.step='done';render();return}
- if(S.atry==0){S.atry=1;S.tried=[j];play('hmm');render();return}
+ if(c.a[j][1]){if(S.atry==0){S.score+=15;S.caseScore+=15;play('good');play('bonus')}else play('good');S.step='done';render();showTalk();return}
+ if(S.atry==0){S.atry=1;S.tried=[j];play('hmm');render();showTalk();return}
  play('wrong');S.step='done';render()}
+function openCase(c){const cv=$('cover');
+ cv.innerHTML=`<div class="cover-bg"></div><div class="casefile" role="dialog" aria-modal="true" aria-labelledby="cf-t"><div class="cf-tab">Case file ${S.i+1} of ${C.length}</div><div class="cf-body"><div class="cf-art"><svg viewBox="-95 -75 190 150" aria-hidden="true">${objs[c.obj]}</svg></div><div><div class="cf-from"><div class="av">${face.nadia}</div>From Nadia's desk</div><h2 id="cf-t">${esc(c.t)}</h2><p>${esc(c.s)}</p><button class="btn" id="cfgo" type="button">Review this case</button></div></div></div>`;
+ const b=$('cfgo');setTimeout(()=>b.focus({preventScroll:true}),60);
+ b.onclick=()=>{if(cv.classList.contains('closing'))return;play('step');cv.classList.add('closing');setTimeout(()=>{S.caseOpen=false;S.landed=true;render()},360)}}
+addEventListener('keydown',e=>{if(e.key=='Escape'&&S.caseOpen&&$('cfgo'))$('cfgo').click()});
+const showTalk=()=>{if(innerWidth<760&&$('brief').innerHTML)$('brief').scrollIntoView({block:'nearest',behavior:'smooth'})};
 let wasN=narrow();addEventListener("resize",()=>{const n=narrow();if(n!=wasN){wasN=n;render()}});
 muteBtn();
 window.claude?.hot?.snapshot?.(()=>S);
